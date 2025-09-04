@@ -15,9 +15,28 @@ class IPLoggingMiddleware:
 
         # Log the request details to the database
         if ip_address:
+
+            # Check if geolocation data is in cache
+            geolocation_data = cache.get(ip_address)
+
+            if not geolocation_data:
+                try:
+                    # Get geolocation data and cache it for 24 hours
+                    geolocation = IPGeolocation.objects.get_or_create(ip=ip_address)[0]
+                    geolocation_data = {
+                        'country': geolocation.country,
+                        'city': geolocation.city,
+                    }
+                    cache.set(ip_address, geolocation_data, 60 * 60 * 24)
+                except Exception:
+                    # Handle cases where geolocation fails
+                    geolocation_data = {'country': None, 'city': None}
+
             RequestLog.objects.create(
                 ip_address=ip_address,
                 path=request.path
+                ,country=geolocation_data.get('country'),
+                city=geolocation_data.get('city')
             )
 
         response = self.get_response(request)
