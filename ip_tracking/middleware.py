@@ -1,4 +1,5 @@
-from .models import RequestLog
+from django.http import HttpResponseForbidden
+from .models import RequestLog, BlockedIP
 
 class IPLoggingMiddleware:
     def __init__(self, get_response):
@@ -7,6 +8,10 @@ class IPLoggingMiddleware:
     def __call__(self, request):
         # Get the user's IP address from the request
         ip_address = self.get_client_ip(request)
+
+        # Check if the IP is blacklisted
+        if BlockedIP.objects.filter(ip_address=ip_address).exists():
+            return HttpResponseForbidden("<h1>Forbidden</h1>Your IP address has been blocked.") # [1, 2, 3]
 
         # Log the request details to the database
         if ip_address:
