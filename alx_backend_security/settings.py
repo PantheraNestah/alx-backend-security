@@ -47,8 +47,25 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'ratelimit.middleware.RateLimitMiddleware',
     'ip_tracking.middleware.IPLoggingMiddleware',
 ]
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+    }
+}
+
+RATELIMIT_KEY_FUNCTION = 'ratelimit.keys.get_ip'
+
+RATELIMIT_GROUP_DEFAULTS = {
+    'login_anonymous': '5/m',
+    'login_authenticated': '10/m',
+}
+
+RATELIMIT_USE_CACHE = 'default'
 
 ROOT_URLCONF = 'alx_backend_security.urls'
 
